@@ -40,7 +40,7 @@ export function ChallengeModal({
               玩中学 · 初二光学闯关挑战
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              已完成 <span className="font-mono-num text-amber-300 font-semibold">{completedIds.size}</span> / {CHALLENGE_MISSIONS.length} 关 · 亲手调节 3D 光具座达成目标即可通关
+              已完成 <span className="font-mono-num text-amber-300 font-semibold">{completedIds.size}</span> / {CHALLENGE_MISSIONS.length} 关 · 点击「开始挑战」后，按上方实时清单调对参数即自动判定通关
             </p>
           </div>
           <button

@@ -174,7 +174,7 @@ test('all 6 Grade 8 challenge missions fail on initial patch and pass when solve
     'magnifier-principle': { mode: 'convex', focalLength: 14, objectDistance: 9 },
     'measure-focal-length': { mode: 'convex', focalLength: 12, objectDistance: 24, screenDistance: 24 },
     'mirror-symmetry': { mode: 'mirror', objectDistance: 20 },
-    'pinhole-zoom': { mode: 'pinhole', objectDistance: 16, screenDistance: 28, pinholeDiameter: 2 },
+    'pinhole-zoom': { mode: 'pinhole', objectDistance: 16, screenDistance: 28, pinholeDiameter: 3.0 },
   };
 
   for (const [id, patch] of Object.entries(solvedCases)) {

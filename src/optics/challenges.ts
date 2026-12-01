@@ -125,6 +125,11 @@ export const CHALLENGE_MISSIONS: ChallengeMission[] = [
   },
 ];
 
+export interface ChallengeCheckStep {
+  label: string;
+  met: boolean;
+}
+
 export function evaluateChallenge(
   missionId: string,
   state: OpticsState,
@@ -133,6 +138,108 @@ export function evaluateChallenge(
   const mission = CHALLENGE_MISSIONS.find((m) => m.id === missionId);
   if (!mission) return false;
   return mission.check(state, result);
+}
+
+/**
+ * Returns live per-condition progress steps so students immediately see which
+ * requirement is satisfied and which one still needs adjustment.
+ */
+export function getChallengeSteps(
+  missionId: string,
+  state: OpticsState,
+  result: OpticsResult,
+): ChallengeCheckStep[] {
+  const f = state.focalLength;
+  const u = state.objectDistance;
+  const vOutOfBench =
+    result.mode === 'convex' &&
+    result.imageKind === 'real' &&
+    result.imageDistance !== null &&
+    result.imageDistance > 48;
+
+  switch (missionId) {
+    case 'camera-principle':
+      return [
+        { label: `物距 u > 2f（当前 ${u.toFixed(1)} / ${(2 * f).toFixed(1)} cm）`, met: state.mode === 'convex' && result.imageKind === 'real' && result.sizeComparison === 'diminished' },
+        {
+          label: result.isScreenFocused
+            ? '光屏已对焦'
+            : result.imageDistance !== null
+              ? `移动光屏到 ${result.imageDistance.toFixed(1)} cm（或点「自动对焦」）`
+              : '先调出实像再对焦光屏',
+          met: state.mode === 'convex' && result.imageKind === 'real' && result.isScreenFocused,
+        },
+      ];
+
+    case 'projector-principle':
+      return [
+        {
+          label: `物距 f < u < 2f（当前 ${u.toFixed(1)} cm，范围 ${f.toFixed(0)}~${(2 * f).toFixed(0)} cm）`,
+          met: state.mode === 'convex' && result.imageKind === 'real' && result.sizeComparison === 'magnified',
+        },
+        {
+          label: vOutOfBench
+            ? `像距 v=${result.imageDistance?.toFixed(1)} cm 超出光具座(48cm)，把物距 u 稍微调大一点`
+            : result.isScreenFocused
+              ? '光屏已对焦'
+              : result.imageDistance !== null
+                ? `移动光屏到 ${result.imageDistance.toFixed(1)} cm（或点「自动对焦」）`
+                : '先调出放大实像再对焦光屏',
+          met: state.mode === 'convex' && result.imageKind === 'real' && result.isScreenFocused,
+        },
+      ];
+
+    case 'magnifier-principle':
+      return [
+        {
+          label: `把物距 u 调小到小于焦距 f（当前 ${u.toFixed(1)} / ${f.toFixed(1)} cm）`,
+          met: state.mode === 'convex' && result.imageKind === 'virtual' && result.orientation === 'upright' && result.sizeComparison === 'magnified',
+        },
+      ];
+
+    case 'measure-focal-length':
+      return [
+        {
+          label: `物距 u = 2f（当前 ${u.toFixed(1)} cm，目标 ${(2 * f).toFixed(1)} cm）`,
+          met: state.mode === 'convex' && result.imageKind === 'real' && result.sizeComparison === 'equal',
+        },
+        {
+          label: result.isScreenFocused
+            ? '光屏已对焦（v = 2f）'
+            : result.imageDistance !== null
+              ? `把光屏移到 ${result.imageDistance.toFixed(1)} cm（或点「自动对焦」）`
+              : '先调出等大实像再对焦光屏',
+          met: state.mode === 'convex' && result.imageKind === 'real' && result.isScreenFocused,
+        },
+      ];
+
+    case 'mirror-symmetry':
+      return [
+        {
+          label: `拖动「物距 u」到 20.0 cm（当前 ${u.toFixed(1)} cm）`,
+          met: state.mode === 'mirror' && Math.abs(u - 20) <= 0.5,
+        },
+      ];
+
+    case 'pinhole-zoom': {
+      const mag = result.magnification !== null ? Math.abs(result.magnification) : 0;
+      return [
+        {
+          label: `放大倍数 v/u ≥ 1.50×（当前 ${mag.toFixed(2)}×）`,
+          met: state.mode === 'pinhole' && mag >= 1.5,
+        },
+        {
+          label: result.isScreenFocused
+            ? `成像清晰（孔径 ${state.pinholeDiameter.toFixed(1)} mm）`
+            : `调小小孔直径 D ≤ 3.0 mm 让成像变清晰（当前 ${state.pinholeDiameter.toFixed(1)} mm）`,
+          met: state.mode === 'pinhole' && result.isScreenFocused,
+        },
+      ];
+    }
+
+    default:
+      return [];
+  }
 }
 
 export interface StudyTipItem {

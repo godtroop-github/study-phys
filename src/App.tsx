@@ -70,6 +70,7 @@ export default function App() {
   const [guideModalOpen, setGuideModalOpen] = useState(false);
   const [guideTab, setGuideTab] = useState<GuideTabId>('concepts');
   const [activeMissionId, setActiveMissionId] = useState<string | null>(null);
+  const [solvedAttemptId, setSolvedAttemptId] = useState<string | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(() => loadCompletedChallenges());
   const [webglError, setWebglError] = useState<string | null>(null);
 
@@ -84,14 +85,20 @@ export default function App() {
     [activeMissionId],
   );
 
-  const isCurrentChallengeSolved = useMemo(() => {
+  const meetsChallengeNow = useMemo(() => {
     if (!activeMission) return false;
     return activeMission.check(opticsState, opticsResult);
   }, [activeMission, opticsState, opticsResult]);
 
+  // Keep celebration visible once solved during this mission attempt even if finger nudges slider slightly on release
+  const isCurrentChallengeSolved =
+    Boolean(activeMission) &&
+    (meetsChallengeNow || solvedAttemptId === activeMission?.id);
+
   // Mark challenge as completed as soon as its optical condition is achieved
   useEffect(() => {
-    if (!activeMission || !isCurrentChallengeSolved) return;
+    if (!activeMission || !meetsChallengeNow) return;
+    setSolvedAttemptId(activeMission.id);
     setCompletedIds((prev) => {
       if (prev.has(activeMission.id)) return prev;
       const next = new Set(prev);
@@ -103,7 +110,7 @@ export default function App() {
       }
       return next;
     });
-  }, [activeMission, isCurrentChallengeSolved]);
+  }, [activeMission, meetsChallengeNow]);
 
   // Mount Three.js WebGL scene once outside React HUD re-renders
   useEffect(() => {
@@ -182,6 +189,7 @@ export default function App() {
 
   const handleSelectMission = useCallback((mission: ChallengeMission) => {
     setActiveMissionId(mission.id);
+    setSolvedAttemptId(null);
     setOpticsState((prev) => ({
       ...prev,
       ...MODE_DEFAULTS[mission.mode],
@@ -263,8 +271,15 @@ export default function App() {
         onToggleCollapsed={() => setReadoutCollapsed((prev) => !prev)}
         activeChallenge={activeMission}
         isCurrentChallengeSolved={isCurrentChallengeSolved}
-        onExitChallenge={() => setActiveMissionId(null)}
+        onExitChallenge={() => {
+          setActiveMissionId(null);
+          setSolvedAttemptId(null);
+        }}
         onNextChallenge={handleNextChallenge}
+        onOpenChallengeList={() => {
+          setGuideModalOpen(false);
+          setChallengeModalOpen(true);
+        }}
         hasNextChallenge={hasNextChallenge}
         onOpenGuideTab={(tab) => {
           setChallengeModalOpen(false);

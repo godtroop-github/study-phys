@@ -444,7 +444,7 @@ export function calculatePinhole(state: OpticsState): OpticsResult {
 
   // Larger pinhole => brighter image, more geometric blur (circle of confusion = D * (1 + v/u))
   const blurSpotMm = apertureMm * (1 + v / u);
-  const screenBlur = Math.min(1, Math.max(0, (blurSpotMm - 2.2) / 14));
+  const screenBlur = Math.min(1, Math.max(0, (blurSpotMm - 3.2) / 18));
   const screenBrightness = Math.min(1, 0.25 + (apertureMm / 10) * 0.75);
 
   const rays: RaySegment[] = [
