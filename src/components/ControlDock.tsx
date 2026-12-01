@@ -47,7 +47,7 @@ export function ControlDock({
 
   return (
     <div
-      className="pointer-events-none fixed bottom-3 left-1/2 z-20 flex w-[min(940px,95vw)] -translate-x-1/2 flex-col items-center"
+      className="pointer-events-none fixed bottom-2 md:bottom-3 left-1/2 z-20 flex w-[min(940px,96vw)] -translate-x-1/2 flex-col items-center"
       data-testid="control-dock-wrapper"
     >
       {/* Collapse / Expand Handle attached cleanly to top of dock */}
@@ -56,31 +56,33 @@ export function ControlDock({
         onClick={onToggleCollapsed}
         aria-expanded={!collapsed}
         aria-label={collapsed ? '展开实验控制栏' : '收起实验控制栏'}
-        className="pointer-events-auto mb-1.5 flex items-center gap-1.5 rounded-t-md border border-slate-700/70 bg-[#0f172a]/92 px-3 py-1 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition-colors cursor-pointer"
+        className="pointer-events-auto mb-1 flex items-center gap-1.5 rounded-t-md border border-slate-700/70 bg-[#0f172a]/92 px-3 py-1 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition-colors cursor-pointer"
       >
         {collapsed ? (
           <>
             <ChevronUp className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-            <span>展开控制栏 (H)</span>
+            <span>展开控制栏</span>
+            <span className="hidden md:inline text-slate-500">(H)</span>
           </>
         ) : (
           <>
             <ChevronDown className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-            <span>收起控制栏 (H)</span>
+            <span>收起控制栏</span>
+            <span className="hidden md:inline text-slate-500">(H)</span>
           </>
         )}
       </button>
 
       {/* Main Collapsible Bottom Control Surface (No backdrop-filter over WebGL!) */}
       <div
-        className={`pointer-events-auto w-full rounded-xl border border-slate-700/70 bg-[#0f172a]/94 px-4 py-3 shadow-lg transition-all duration-200 ${
+        className={`pointer-events-auto w-full rounded-xl border border-slate-700/70 bg-[#0f172a]/94 px-3 py-2.5 md:px-4 md:py-3 shadow-lg transition-all duration-200 ${
           collapsed
             ? 'pointer-events-none translate-y-[120%] opacity-0 h-0 overflow-hidden py-0 border-0'
             : 'translate-y-0 opacity-100'
         }`}
       >
         {/* Row 1: Parameter Sliders */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           {/* Object Distance u */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between text-xs">
@@ -182,11 +184,11 @@ export function ControlDock({
         </div>
 
         {/* Divider */}
-        <div className="my-2.5 h-px bg-slate-800" />
+        <div className="my-2 md:my-2.5 h-px bg-slate-800" />
 
-        {/* Row 2: Functional Toggles, Quick Actions & Camera Views */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+        {/* Row 2: Functional Toggles, Quick Actions & Camera Views (horizontally scrollable on narrow mobile) */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {/* Object Type Toggle (Candle vs LED F) */}
             <button
               type="button"
@@ -298,7 +300,7 @@ export function ControlDock({
           </div>
 
           {/* Right group: Camera Viewpoints + Reset */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between sm:justify-end gap-1.5">
             <div className="flex items-center rounded-md border border-slate-700/80 bg-slate-900/80 p-0.5">
               {CAMERA_PRESETS.map((preset) => {
                 if (preset.id === 'screen' && !showScreen) return null;

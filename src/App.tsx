@@ -61,6 +61,10 @@ function loadCompletedChallenges(): Set<string> {
 
 export default function App() {
   const [opticsState, setOpticsState] = useState<OpticsState>(DEFAULT_OPTICS_STATE);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const [readoutCollapsed, setReadoutCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [challengeModalOpen, setChallengeModalOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
@@ -207,7 +211,7 @@ export default function App() {
 
   return (
     <main
-      className="relative h-screen w-screen overflow-hidden bg-[#0d1321] select-none"
+      className="relative h-[100dvh] w-screen overflow-hidden bg-[#0d1321] select-none"
       data-mode={opticsState.mode}
       data-image-kind={opticsResult.imageKind}
       data-focused={String(opticsResult.isScreenFocused)}
@@ -230,9 +234,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navigation Bar */}
+      {/* Collapsible Top Navigation Bar */}
       <TopBar
         mode={opticsState.mode}
+        collapsed={headerCollapsed}
+        onToggleCollapsed={() => setHeaderCollapsed((prev) => !prev)}
         onModeChange={handleModeChange}
         completedCount={completedIds.size}
         totalChallenges={CHALLENGE_MISSIONS.length}
@@ -248,10 +254,13 @@ export default function App() {
         }}
       />
 
-      {/* Compact Top-Left Optical Readout + Active Challenge Banner */}
+      {/* Collapsible Top-Left Optical Readout + Active Challenge Banner */}
       <ReadoutBar
         state={opticsState}
         result={opticsResult}
+        collapsed={readoutCollapsed}
+        headerCollapsed={headerCollapsed}
+        onToggleCollapsed={() => setReadoutCollapsed((prev) => !prev)}
         activeChallenge={activeMission}
         isCurrentChallengeSolved={isCurrentChallengeSolved}
         onExitChallenge={() => setActiveMissionId(null)}

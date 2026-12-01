@@ -12,12 +12,15 @@
   #root {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     font-family: var(--font-sans);
     background-color: #0d1321;
     color: #f1f5f9;
     overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -30,6 +33,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Precision laboratory range slider */
 input[type="range"].optics-slider {
   -webkit-appearance: none;
@@ -40,6 +52,7 @@ input[type="range"].optics-slider {
   background: rgba(148, 163, 184, 0.22);
   outline: none;
   cursor: pointer;
+  touch-action: pan-y;
 }
 
 input[type="range"].optics-slider:focus-visible {
@@ -49,8 +62,8 @@ input[type="range"].optics-slider:focus-visible {
 input[type="range"].optics-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #f59e0b;
   border: 2px solid #0f172a;
@@ -64,13 +77,27 @@ input[type="range"].optics-slider::-webkit-slider-thumb:hover {
 }
 
 input[type="range"].optics-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #f59e0b;
   border: 2px solid #0f172a;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease;
+}
+
+@media (pointer: coarse) {
+  input[type="range"].optics-slider {
+    height: 8px;
+  }
+  input[type="range"].optics-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  input[type="range"].optics-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

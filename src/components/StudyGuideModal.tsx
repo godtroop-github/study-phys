@@ -49,9 +49,9 @@ export function StudyGuideModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="study-guide-title"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-2.5 sm:p-4"
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0f172a] text-slate-100 shadow-2xl">
+      <div className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0f172a] text-slate-100 shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 px-5 md:px-6 py-3.5">
           <div>

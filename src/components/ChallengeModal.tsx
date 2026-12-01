@@ -31,12 +31,12 @@ export function ChallengeModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="challenge-modal-title"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-2.5 sm:p-4"
     >
-      <div className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0f172a] text-slate-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+      <div className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0f172a] text-slate-100 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-800 px-4 sm:px-5 py-3.5 sm:py-4">
           <div>
-            <h2 id="challenge-modal-title" className="font-display text-lg font-semibold text-white">
+            <h2 id="challenge-modal-title" className="font-display text-base sm:text-lg font-semibold text-white">
               玩中学 · 初二光学闯关挑战
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">

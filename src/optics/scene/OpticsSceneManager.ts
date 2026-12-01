@@ -158,19 +158,25 @@ export class OpticsSceneManager {
     this.scene.environment = this.envRT.texture;
     pmrem.dispose();
 
-    // 3. Camera & OrbitControls (left-front 3/4 framing reveals candle, lens, rays, AND screen face clearly)
-    this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 160);
-    this.camera.position.set(-3.4, 5.7, 15.6);
+    // 3. Camera & OrbitControls (left-front 3/4 framing; auto-adapts FOV & distance on portrait mobile screens)
+    const initialAspect = width / height;
+    const initialFov = this.computeResponsiveFov(initialAspect);
+    const distScale = this.computePortraitDistanceScale(initialAspect);
+    this.camera = new THREE.PerspectiveCamera(initialFov, initialAspect, 0.1, 180);
+    this.camera.position.set(-3.4 * distScale, 5.7 + (distScale - 1) * 3.8, 15.6 * distScale);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0.4, 2.55, 0);
+    this.controls.target.set(distScale > 1.05 ? -0.75 : 0.25, 2.55, 0);
     this.controls.enableDamping = !this.isSoftwareGl;
     this.controls.dampingFactor = 0.06;
     this.controls.minDistance = 6.5;
-    this.controls.maxDistance = 30;
+    this.controls.maxDistance = 42;
     this.controls.maxPolarAngle = Math.PI * 0.485;
     this.controls.minPolarAngle = 0.15;
     this.controls.update();
+
+    // Prevent browser scroll/bounce when dragging or pinching the 3D scene on touch devices
+    this.renderer.domElement.style.touchAction = 'none';
 
     // Cancel scripted camera transition immediately when user grabs the viewport
     this.controls.addEventListener('start', () => {
@@ -345,23 +351,44 @@ export class OpticsSceneManager {
     this.applySceneState(false);
   }
 
+  private computeResponsiveFov(aspect: number): number {
+    if (aspect >= 1.1) return 40;
+    const t = THREE.MathUtils.clamp((1.1 - aspect) / 0.65, 0, 1);
+    return 40 + t * 18; // Up to 58 deg on narrow portrait phones
+  }
+
+  private computePortraitDistanceScale(aspect: number): number {
+    if (aspect >= 1.1) return 1.0;
+    const t = THREE.MathUtils.clamp((1.1 - aspect) / 0.65, 0, 1);
+    return 1.0 + t * 0.72; // Pull back cleanly on portrait phones so candle + lens + screen have margins
+  }
+
   public setCameraPreset(preset: CameraPreset): void {
     const screenX = this.state.screenDistance * CM_TO_WORLD;
+    const distScale = this.computePortraitDistanceScale(this.camera.aspect);
     switch (preset) {
       case 'standard':
-        this.targetCamPos = new THREE.Vector3(-3.4, 5.7, 15.6);
-        this.targetCamLook = new THREE.Vector3(0.4, 2.55, 0);
+        this.targetCamPos = new THREE.Vector3(
+          -3.4 * distScale,
+          5.7 + (distScale - 1) * 3.8,
+          15.6 * distScale,
+        );
+        this.targetCamLook = new THREE.Vector3(distScale > 1.05 ? -0.75 : 0.25, 2.55, 0);
         break;
       case 'side':
-        this.targetCamPos = new THREE.Vector3(0.0, 3.2, 17.2);
+        this.targetCamPos = new THREE.Vector3(0.0, 3.2, 17.2 * distScale);
         this.targetCamLook = new THREE.Vector3(0.0, 3.05, 0);
         break;
       case 'top':
-        this.targetCamPos = new THREE.Vector3(-1.2, 13.8, 7.6);
+        this.targetCamPos = new THREE.Vector3(-1.2, 13.8 * distScale, 7.6 * distScale);
         this.targetCamLook = new THREE.Vector3(0.0, 2.2, 0);
         break;
       case 'screen':
-        this.targetCamPos = new THREE.Vector3(screenX - 4.4, 3.85, 3.9);
+        this.targetCamPos = new THREE.Vector3(
+          screenX - 4.4 * Math.min(distScale, 1.3),
+          3.85,
+          3.9 * Math.min(distScale, 1.35),
+        );
         this.targetCamLook = new THREE.Vector3(screenX, 2.95, 0);
         break;
     }
@@ -688,8 +715,15 @@ export class OpticsSceneManager {
     if (this.disposed) return;
     const w = Math.max(this.container.clientWidth, 320);
     const h = Math.max(this.container.clientHeight, 240);
-    this.camera.aspect = w / h;
+    const nextAspect = w / h;
+    const prevWasPortrait = this.camera.aspect < 1.1;
+    const nextIsPortrait = nextAspect < 1.1;
+    this.camera.aspect = nextAspect;
+    this.camera.fov = this.computeResponsiveFov(nextAspect);
     this.camera.updateProjectionMatrix();
+    if (prevWasPortrait !== nextIsPortrait) {
+      this.setCameraPreset(this.state.mode === 'mirror' ? 'top' : 'standard');
+    }
     this.renderer.setSize(w, h);
     if (!this.contextLost) {
       this.renderer.render(this.scene, this.camera);
