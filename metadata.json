@@ -1,0 +1,6 @@
+{
+  "name": "光影实验室 — 初二物理光学3D互动模拟",
+  "description": "面向初二学生的3D物理光学成像互动实验室，支持凸透镜、凹透镜、平面镜与小孔成像的实时光路动画、参数调节与闯关挑战。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
